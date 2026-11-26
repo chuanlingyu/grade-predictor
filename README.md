@@ -14,6 +14,9 @@ The system personalizes class predictions using the average difference between a
 |---|---|---|---|---|
 | Class GPA | Random Forest Regressor | 0.159 | 0.214 | 0.676 |
 | Student GPA | Gradient Boosting Regressor | 0.170 | 0.218 | 0.712 |
+
+The course-GPA scores are preliminary because instructor averages were computed before the train/test split. The table reports component scores. The combined schedule predictor still needs a separate evaluation.
+
 - **MAE:** Average absolute prediction error in GPA points.
 - **RMSE:** Prediction error that penalizes larger mistakes more heavily.
 - **R²:** Proportion of GPA variation explained by the model.
