@@ -23,6 +23,8 @@ The repository for the GradePredictor guided project for the UIUC SIGAIDA club. 
 
 The frontend posts to `http://localhost:5000/predict` by default.
 
+The Class GPA trainer reads the raw UIUC grade data and reserves the newest complete terms for evaluation. For each section, instructor history uses completed earlier terms. Rebuild older Class GPA artifacts with `python src/models/class_gpa.py` before starting the API. Run the backend regression tests with `python -m unittest discover -s tests`.
+
 ## Project Structure
 
 ```
@@ -78,8 +80,7 @@ uiuc-schedule-ai/
 ### data/
 - 'raw/uiuc-gpa-dataset.csv/':
   Stores the original dataset. NEVER MODIFIED
-- 'processed/cleaned_grades.csv':
-  Stores the cleaned and transformed dataset
+- `processed/cleaned_grades.csv` is a preprocessing export. Class GPA training builds term-level data directly from the raw CSV.
 
 ### notebooks/
 - `exploration.ipynb`  

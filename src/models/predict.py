@@ -1,5 +1,6 @@
 import joblib
 import pandas as pd
+from src.data_processing.clean_UIUCdata import normalize_instructor
 from src.utils.course_loader import extract_info
 
 CLASS_GPA_ARTIFACT_PATH = 'outputs/models/class_gpa_model.joblib'
@@ -13,10 +14,16 @@ def predict_gpa(features, artifact=None):
     if artifact is None:
         artifact = load_artifact()
 
+    history = artifact.get('instructor_history')
+    if history is None:
+        raise ValueError("Retrain the Class GPA model with `python src/models/class_gpa.py`.")
+
     model = artifact['model']
     feature_columns = artifact['feature_columns']
 
     row = pd.DataFrame([features])
+    instructor = normalize_instructor(features.get('Instructor'))
+    row['Instructor_Avg_GPA'] = history['averages'].get(instructor, history['fallback'])
 
     # Take whatever features I gave you, arrange them in the same order the model was trained with, and if a column is missing, fill it with 0
     row = row.reindex(columns=feature_columns, fill_value=0)

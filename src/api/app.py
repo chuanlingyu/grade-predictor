@@ -1,5 +1,6 @@
 from flask import Flask, jsonify, request
 
+from src.data_processing.clean_UIUCdata import normalize_instructor
 from src.models.schedule_pipeline import predict_student_schedule_gpa
 from src.utils.course_loader import course_average_dict, course_dict
 
@@ -33,7 +34,7 @@ def validate_course():
 
     normalized_subject = subject.strip().upper()
     normalized_number = str(number).strip()
-    normalized_professor = str(professor or "").strip().upper()
+    normalized_professor = normalize_instructor(professor)
     course_key = (normalized_subject, normalized_number)
     professor_key = (normalized_subject, normalized_number, normalized_professor)
 
@@ -52,12 +53,12 @@ def validate_course():
     if normalized_professor:
         return jsonify({
             "valid": True,
-            "message": "Course found; using historical course average for this professor.",
+            "message": "Course found, but this professor is not listed for it.",
         })
 
     return jsonify({
         "valid": True,
-        "message": "Course found using historical course average.",
+        "message": "Course found.",
     })
 
 

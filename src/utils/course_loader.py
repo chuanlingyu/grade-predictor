@@ -1,10 +1,12 @@
 import pandas as pd
 
+from src.data_processing.clean_UIUCdata import normalize_instructor
+
 df = pd.read_csv("data/processed/cleaned_course_database.csv")
     
 df['Subject'] = df['Subject'].astype(str).str.strip().str.upper()
 df['Number'] = df['Number'].astype(str).str.strip()
-df['Primary Instructor'] = df['Primary Instructor'].astype(str).str.strip().str.upper()
+df['Primary Instructor'] = df['Primary Instructor'].fillna("").map(normalize_instructor)
 
 course_dict = {}
 course_average_dict = {}
@@ -13,8 +15,6 @@ for _, row in df.iterrows():
     key = (row['Subject'], row['Number'], row['Primary Instructor'])
 
     course_dict[key] = {
-        "Average_GPA": row["Average_GPA"],
-        "Instructor_Avg_GPA": row["Instructor_Avg_GPA"],
         "College_ACES": row["College_ACES"],
         "College_Business": row["College_Business"],
         "College_Education": row["College_Education"],
@@ -28,8 +28,6 @@ for _, row in df.iterrows():
 
 for (subject, number), group in df.groupby(["Subject", "Number"]):
     course_average_dict[(subject, number)] = {
-        "Average_GPA": group["Average_GPA"].mean(),
-        "Instructor_Avg_GPA": group["Instructor_Avg_GPA"].mean(),
         "College_ACES": group["College_ACES"].mode().iloc[0],
         "College_Business": group["College_Business"].mode().iloc[0],
         "College_Education": group["College_Education"].mode().iloc[0],
@@ -57,7 +55,7 @@ def extract_info(subject, number, instructor):
 
     subject = subject.strip().upper()
     number = str(number).strip()
-    instructor = str(instructor or "").strip().upper()
+    instructor = normalize_instructor(instructor)
 
     key = (subject, number, instructor)
     course_key = (subject, number)

@@ -1,6 +1,7 @@
 # Python cache
 __pycache__/
 *.pyc
+.eval-deps/
 
 # Models (VERY IMPORTANT for your project)
 *.pkl

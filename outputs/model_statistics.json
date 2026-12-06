@@ -1,0 +1,47 @@
+{
+  "method": "Saved Class GPA artifact evaluated on later terms using frozen training history. Saved Student GPA artifact evaluated on its configured random 80/20 split.",
+  "limitations": [
+    "Class GPA holds out complete terms. The earliest term contributes to history only.",
+    "Class GPA uses surnames to match instructors, so shared surnames can combine histories.",
+    "These are component metrics, not validation of the combined schedule prediction."
+  ],
+  "results": [
+    {
+      "name": "Class GPA",
+      "model": "RandomForestRegressor",
+      "training_cutoff": "2022-su",
+      "holdout_start": "2022-fa",
+      "train_rows": 58808,
+      "test_rows": 15705,
+      "mae": 0.26112932043294745,
+      "rmse": 0.3384782791780319,
+      "r2": 0.041419925675967306,
+      "within_025": 0.5734479465138491,
+      "within_050": 0.8653931868831582,
+      "baseline_mae": 0.32833626143709194,
+      "saved_metrics": {
+        "mae": 0.26112932043294745,
+        "rmse": 0.3384782791780319,
+        "r2": 0.041419925675967306,
+        "baseline_mae": 0.32833626143709194
+      }
+    },
+    {
+      "name": "Student GPA",
+      "model": "GradientBoostingRegressor",
+      "train_rows": 800,
+      "test_rows": 200,
+      "mae": 0.17005789298714968,
+      "rmse": 0.21840673603520214,
+      "r2": 0.7122715090295919,
+      "within_025": 0.78,
+      "within_050": 0.975,
+      "baseline_mae": 0.32438249999999996,
+      "saved_metrics": {
+        "mae": 0.17005789298714968,
+        "rmse": 0.21840673603520214,
+        "r2": 0.7122715090295919
+      }
+    }
+  ]
+}

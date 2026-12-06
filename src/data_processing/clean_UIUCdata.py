@@ -1,30 +1,13 @@
 import pandas as pd
 
-df = pd.read_csv('data/raw/uiuc-gpa-dataset.csv')
-df = df.dropna(subset=['Primary Instructor'])
-df["Course"] = df["Subject"] + " " + df["Number"].astype(str)
-df["GPA_Points"] = (
-    (df["A+"] *  4.0) +
-    (df["A"] * 4.0) +
-    (df["A-"] * 3.7) +
-    (df["B+"] * 3.3) +
-    (df["B"] * 3.0) +
-    (df["B-"] * 2.7) +
-    (df["C+"] * 2.3) +
-    (df["C"] * 2.0) +
-    (df["C-"] * 1.7) +
-    (df["D+"] * 1.3) +
-    (df["D"] * 1.0) +
-    (df["D-"] * 0.7) +
-    (df["F"] * 0.0)
-).round(2)
-
-df["Average_GPA"] = (df["GPA_Points"] / df["Students"]).round(2)
-df = df.drop(columns=["GPA_Points"])
-
-instructor_avg = df.groupby("Primary Instructor")["Average_GPA"].mean().round(2)
-
-df["Instructor_Avg_GPA"] = df["Primary Instructor"].map(instructor_avg)
+RAW_DATA_PATH = "data/raw/uiuc-gpa-dataset.csv"
+TERM_ORDER = {"wi": 0, "sp": 1, "su": 2, "fa": 3}
+GRADE_POINTS = {
+    "A+": 4.0, "A": 4.0, "A-": 3.7,
+    "B+": 3.3, "B": 3.0, "B-": 2.7,
+    "C+": 2.3, "C": 2.0, "C-": 1.7,
+    "D+": 1.3, "D": 1.0, "D-": 0.7, "F": 0.0,
+}
 
 college_map = {
     "Engineering": ["CS","ECE","ME","CEE","TAM","AE","MSE","BIOE","CHBE","IE","NPRE","SE"],
@@ -36,6 +19,8 @@ college_map = {
     "Education": ["CI","EDUC","EPSY","SPED"],
     "Languages": ["SPAN","FR","GER","CHIN","JAPN","KOR","ITAL","ARAB","RUSS"]
 }
+COLLEGES = sorted([*college_map, "Other"])
+
 
 def map_college(subject):
     subject = str(subject).strip().upper()
@@ -45,26 +30,31 @@ def map_college(subject):
             return college
     return "Other"
 
-df["College"] = df["Subject"].apply(map_college)
 
-cols_to_drop = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "F", "W", "Students", "Term", "Year", "YearTerm", "Course Title", "Sched Type", "Primary Instructor", "Course", "Subject"]
+def normalize_instructor(name):
+    return str(name or "").partition(",")[0].strip().upper()
 
-df = df.drop(columns=cols_to_drop)
 
-df = pd.get_dummies(df, columns=["College"], drop_first=False)
+def prepare_class_rows(raw):
+    """Prepare independent section targets and keep their terms for feature generation."""
+    year_term = raw["YearTerm"].astype("string").str.strip().str.lower()
+    term_parts = year_term.str.extract(r"^(\d{4})-(wi|sp|su|fa)$")
+    term_order = pd.to_numeric(term_parts[0]) * len(TERM_ORDER) + term_parts[1].map(TERM_ORDER)
 
-Q1 = df['Average_GPA'].quantile(0.25)
-Q3 = df['Average_GPA'].quantile(0.75)
+    grade_counts = raw[list(GRADE_POINTS)].apply(pd.to_numeric, errors="coerce")
+    total_points = grade_counts.mul(pd.Series(GRADE_POINTS)).sum(axis=1, min_count=len(GRADE_POINTS))
+    students = pd.to_numeric(raw["Students"], errors="coerce")
+    average_gpa = total_points.round(2).div(students.where(students.gt(0))).round(2)
+    rows = pd.DataFrame({
+        "YearTerm": year_term,
+        "Term_Order": term_order,
+        "Instructor": raw["Primary Instructor"].fillna("").map(normalize_instructor),
+        "Number": pd.to_numeric(raw["Number"], errors="coerce"),
+        "College": raw["Subject"].fillna("").map(map_college),
+        "Average_GPA": average_gpa,
+    })
+    return rows.loc[average_gpa.between(0, 4)].dropna(subset=["Number", "Term_Order"])
 
-IQR = Q3 - Q1
 
-lower_bound = Q1 - 1.5 * IQR
-upper_bound = Q3 + 1.5 * IQR
-
-df = df[(df['Average_GPA'] >= lower_bound) & (df['Average_GPA'] <= upper_bound)]
-
-# mean = df['Average_GPA'].mean()
-# std = df['Average_GPA'].std()
-# df['']
-
-df.to_csv("data/processed/cleaned_grades.csv", index = False)
+if __name__ == "__main__":
+    prepare_class_rows(pd.read_csv(RAW_DATA_PATH)).to_csv("data/processed/cleaned_grades.csv", index=False)
