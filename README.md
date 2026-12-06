@@ -1,8 +1,25 @@
 # grade-predictor
-The repository for the GradePredictor guided project for the UIUC SIGAIDA club. The ultimate goal is to create a class schedule generator for students in UIUC.
+The repository for the GradePredictor guided project for the UIUC SIGAIDA club. The ultimate goal is to create a class schedule generator for students in UIUC. It estimates a student’s GPA for a planned UIUC course schedule using historical course data, past grades, and lifestyle information.
 1. We will take a student's past course grades and use them to estimate their academic strengths overall and by subject. 
 2. Then, when the student enters the classes they want to take, we compare their subject-level performance to the historical difficulty of those classes in our database. 
 3. This lets us predict how difficult each class may be for that specific student, rather than just saying whether the class is hard in general.
+
+It uses two machine-learning models:
+- Random Forest Regressor: Predicts class GPA using course number, instructor average GPA, and college.
+- Gradient Boosting Regressor: Predicts student GPA using age, academic branch, study hours, sleep, screen time, attendance, and stress.
+The system personalizes class predictions using the average difference between a student’s past grades and predicted class GPAs. When both model outputs are available, the final estimate combines 70% adjusted class GPA with 30% student-profile GPA.
+
+## Model Performance
+| Model | Algorithm | MAE | RMSE | R² |
+|---|---|---|---|---|
+| Class GPA | Random Forest Regressor | 0.159 | 0.214 | 0.676 |
+| Student GPA | Gradient Boosting Regressor | 0.170 | 0.218 | 0.712 |
+
+The course-GPA scores are preliminary because instructor averages were computed before the train/test split. The table reports component scores. The combined schedule predictor still needs a separate evaluation.
+
+- **MAE:** Average absolute prediction error in GPA points.
+- **RMSE:** Prediction error that penalizes larger mistakes more heavily.
+- **R²:** Proportion of GPA variation explained by the model.
 
 ## To Run the Frontend
 1. In the terminal, at the repo root GradePredictor/, type in:
@@ -10,7 +27,7 @@ The repository for the GradePredictor guided project for the UIUC SIGAIDA club. 
   To download the dependencies
 2. To run the website, do
     npm run dev
-  In the terminal.
+  In the terminal. However, for the real functions to work, need to run the backend first using npm run backend. For detail check below.
 
 ## To Run the Backend
 1. Install the Python dependencies:
